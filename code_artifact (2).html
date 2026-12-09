@@ -1,0 +1,1101 @@
+<!-- ... existing code ... -->
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .user-chip:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .btn {
+<!-- ... existing code ... -->
+    .price-tag {
+      font-weight: 800;
+      color: #34d399;
+      font-size: 0.92rem;
+    }
+
+    /* Slot Availability Pills */
+    .slots-preview {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-glass);
+    }
+
+    .slots-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .slot-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .slot-free {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    /* Client Auth Gate Overlay inside Booking */
+    .auth-gate-box {
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: 18px;
+      background: rgba(6, 182, 212, 0.07);
+      border: 1px dashed rgba(6, 182, 212, 0.45);
+    }
+
+    /* Booking Section */
+<!-- ... existing code ... -->
+      <nav class="nav-links">
+        <a href="#services">المرافق والأكاديميات</a>
+        <a href="#booking">احجز ميعادك</a>
+        <div id="nav-client-area">
+          <button class="btn btn-glass" onclick="openClientAuthModal()">
+            <i class="fa-solid fa-user"></i> تسجيل / دخول العميل
+          </button>
+        </div>
+        <button id="admin-nav-btn" class="btn btn-glass" onclick="handleAdminButton()">
+          <i class="fa-solid fa-user-shield"></i> <span id="admin-btn-label">دخول الإدارة</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+<!-- ... existing code ... -->
+    <div class="booking-wrapper">
+      <!-- Primary Form -->
+      <div class="glass-panel">
+        <div class="priority-note">
+          <i class="fa-solid fa-star"></i> الشرط الأول والأسرع: سجل دخولك برقم موبايلك واختر الميعاد، ولو الميعاد فاضي الإدارة هتكلمك فوراً لتأكيد الحجز.
+        </div>
+
+        <!-- Client Auth Gate (Shown if client is not logged in) -->
+        <div id="booking-auth-gate" class="auth-gate-box">
+          <div style="font-size:2.4rem; color:var(--accent); margin-bottom:10px;">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <h4 style="font-size:1.3rem; margin-bottom:8px;">سجل برقم موبايلك للمتابعة والحجز</h4>
+          <p style="color:var(--text-muted); font-size:0.94rem; max-width:440px; margin:0 auto 18px; line-height:1.65;">
+            لضمان جدية الحجز ومتابعة حالة طلبك لحظة بلحظة، يرجى تسجيل حساب برقم هاتفك أولاً.
+          </p>
+          <button type="button" class="btn btn-primary" onclick="openClientAuthModal()">
+            <i class="fa-solid fa-right-to-bracket"></i> تسجيل حساب جديد / دخول برقم الهاتف
+          </button>
+        </div>
+
+        <!-- Booking Form (Shown when client is logged in) -->
+        <form id="booking-form" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; padding:10px 14px; border-radius:12px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3);">
+            <div>
+              <span style="font-size:0.85rem; color:var(--text-muted);">مسجل باسم:</span>
+              <strong id="logged-client-banner" style="color:#34d399; margin-right:6px;"></strong>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="mini-btn" style="background:rgba(6,182,212,0.2); color:#38bdf8;" onclick="openMyBookingsModal()">
+                <i class="fa-solid fa-list-check"></i> حجوزاتي
+              </button>
+              <button type="button" class="mini-btn" style="background:rgba(239,68,68,0.2); color:#fca5a5;" onclick="logoutClient()">
+                خروج
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الاسم بالكامل *</label>
+              <input type="text" id="guest-name" placeholder="اكتب اسمك هنا" required />
+            </div>
+
+            <div class="form-group">
+              <label>رقم الموبايل / واتساب *</label>
+              <input type="tel" id="guest-phone" placeholder="01xxxxxxxxx" readonly style="opacity:0.85; cursor:not-allowed;" required />
+            </div>
+
+            <div class="form-group">
+              <label>القسم / النشاط المطلوب *</label>
+              <select id="guest-service" required onchange="renderBookedSlotsPreview()"></select>
+            </div>
+
+            <div class="form-group">
+              <label>التاريخ المطلوب *</label>
+              <input type="date" id="guest-date" required onchange="renderBookedSlotsPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label>الساعة المطلوبة *</label>
+              <input type="time" id="guest-time" required />
+            </div>
+
+            <div class="form-group">
+              <label>عدد الساعات / ملاحظات</label>
+              <input type="text" id="guest-notes" placeholder="مثال: ساعتين كورة أو اشتراك شهري" />
+            </div>
+
+            <div class="form-group full">
+              <div class="slots-preview">
+                <div style="font-size:0.85rem; font-weight:800; color:#e2e8f0;">
+                  <i class="fa-solid fa-clock-rotate-left" style="color:var(--accent);"></i> حالة المواعيد في هذا اليوم:
+                </div>
+                <div id="booked-slots-container" class="slots-list"></div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:14px; font-size:1.05rem;">
+                <i class="fa-solid fa-paper-plane"></i> إرسال طلب الحجز
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Secondary Direct Contact -->
+<!-- ... existing code ... -->
+  <!-- Client Auth Modal (Phone Registration & Login) -->
+  <div id="client-auth-modal" class="modal-backdrop">
+    <div class="modal-box small">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-user-check" style="color:var(--primary);"></i> بوابة العملاء</h4>
+        <button class="close-btn" onclick="closeModal('client-auth-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="admin-tabs" style="margin-bottom:16px;">
+        <button id="auth-tab-register" class="tab-btn active" style="flex:1;" onclick="switchClientAuthTab('register')">حساب جديد</button>
+        <button id="auth-tab-login" class="tab-btn" style="flex:1;" onclick="switchClientAuthTab('login')">لدي حساب</button>
+      </div>
+
+      <form id="client-register-form">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>الاسم بالكامل *</label>
+          <input type="text" id="reg-client-name" placeholder="مثال: محمد أحمد" required />
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>رقم الموبايل (11 رقم) *</label>
+          <input type="tel" id="reg-client-phone" placeholder="01xxxxxxxxx" pattern="01[0-9]{9}" maxlength="11" required />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>كلمة مرور لحماية حسابك *</label>
+          <input type="password" id="reg-client-pass" placeholder="اختر كلمة مرور" minlength="4" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+          <i class="fa-solid fa-user-plus"></i> إنشاء حساب والدخول للحجز
+        </button>
+      </form>
+
+      <form id="client-login-form" style="display:none;">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>رقم الموبايل المسجل *</label>
+          <input type="tel" id="login-client-phone" placeholder="01xxxxxxxxx" required />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>كلمة المرور *</label>
+          <input type="password" id="login-client-pass" placeholder="أدخل كلمة المرور" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+          <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Client My Bookings Modal -->
+  <div id="my-bookings-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-calendar-check" style="color:var(--primary);"></i> سجل حجوزاتي وحالة الطلبات</h4>
+        <button class="close-btn" onclick="closeModal('my-bookings-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="client-bookings-list"></div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="login-modal" class="modal-backdrop">
+    <div class="modal-box small">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-lock" style="color:var(--gold);"></i> تسجيل دخول الإدارة</h4>
+        <button class="close-btn" onclick="closeModal('login-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="admin-login-form">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>رمز المرور الخاص بالإدارة</label>
+          <input type="password" id="admin-pass-input" placeholder="أدخل رمز المرور الخاص بالإدارة" autocomplete="off" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">تحقق ودخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard & CMS Modal -->
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-sliders" style="color:var(--gold);"></i> لوحة تحكم الإدارة وقاعدة البيانات</h4>
+        <div style="display:flex; gap:8px;">
+          <button class="mini-btn" style="background:#ef4444; color:#fff;" onclick="logoutAdmin()">تسجيل خروج</button>
+          <button class="close-btn" onclick="closeModal('admin-modal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchAdminTab('bookings', this)"><i class="fa-solid fa-calendar-days"></i> الحجوزات (<span id="admin-bookings-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchAdminTab('users', this)"><i class="fa-solid fa-users"></i> قاعدة بيانات العملاء (<span id="admin-users-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchAdminTab('cms', this)"><i class="fa-solid fa-pen-to-square"></i> تعديل الموقع</button>
+        <button class="tab-btn" onclick="switchAdminTab('database', this)"><i class="fa-solid fa-database"></i> المزامنة والنسخ الاحتياطي</button>
+        <button class="tab-btn" onclick="switchAdminTab('security', this)"><i class="fa-solid fa-key"></i> الأمان</button>
+      </div>
+
+      <!-- Tab 1: Bookings -->
+      <div id="tab-bookings">
+        <div id="bookings-list"></div>
+      </div>
+
+      <!-- Tab 2: Users Database -->
+      <div id="tab-users" style="display:none;">
+        <div class="form-group" style="margin-bottom:14px;">
+          <input type="text" id="admin-user-search" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="renderUsersList()" />
+        </div>
+        <div id="users-list"></div>
+      </div>
+
+      <!-- Tab 3: CMS Editor -->
+      <div id="tab-cms" style="display:none;">
+<!-- ... existing code ... -->
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveCMSChanges()">
+          <i class="fa-solid fa-floppy-disk"></i> حفظ جميع التعديلات على الموقع
+        </button>
+      </div>
+
+      <!-- Tab 4: Database Cloud Sync & JSON Backup -->
+      <div id="tab-database" style="display:none;">
+        <div class="cms-card-edit">
+          <h5 style="color:var(--accent); margin-bottom:8px;"><i class="fa-solid fa-cloud"></i> الربط السحابي المباشر (Firebase Realtime DB)</h5>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px; line-height:1.6;">
+            لمزامنة العملاء والحجوزات بين جميع الهواتف والأجهزة لحظياً، ضع رابط قاعدة بيانات Firebase هنا (مثال: https://project-id-default-rtdb.firebaseio.com):
+          </p>
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="url" id="firebase-url-input" placeholder="https://your-project.firebaseio.com" />
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveFirebaseConfig()"><i class="fa-solid fa-link"></i> حفظ وتفعيل المزامنة السحابية</button>
+            <button class="btn btn-glass" onclick="syncFromCloud(true)"><i class="fa-solid fa-rotate"></i> مزامنة الآن</button>
+          </div>
+        </div>
+
+        <div class="cms-card-edit">
+          <h5 style="color:var(--primary); margin-bottom:8px;"><i class="fa-solid fa-file-export"></i> النسخ الاحتياطي لقاعدة البيانات (JSON)</h5>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-glass" onclick="exportDatabaseJSON()"><i class="fa-solid fa-download"></i> تحميل نسخة احتياطية</button>
+            <label class="btn btn-glass" style="cursor:pointer;">
+              <i class="fa-solid fa-upload"></i> استعادة نسخة
+              <input type="file" accept=".json" style="display:none;" onchange="importDatabaseJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Security -->
+      <div id="tab-security" style="display:none;">
+        <div class="form-group" style="max-width:360px;">
+          <label>رمز المرور الجديد للأدمن</label>
+          <input type="password" id="new-admin-pass" placeholder="اكتب الرمز السري الجديد" />
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="changeAdminPassword()">حفظ الرمز الجديد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_DATA = {
+      siteName: "ملعب السلام الرياضي",
+      location: "منطقة خورشيد - الإسكندرية",
+      manager: "أ. أشرف هدهود",
+      phone: "01145455977",
+      heroDesc: "وجهتك الرياضية والترفيهية الأولى في منطقة خورشيد — ملعب خماسي، أكاديميات رياضية معتمدة، سايبر، كافيه، وملاهي أطفال في مكان واحد على مدار 24 ساعة.",
+      services: [
+        {
+          id: "pitch",
+          title: "الملعب الخماسي",
+          coach: "مفتوح 24 ساعة",
+          badge: "نجيل صناعي ممتاز",
+          icon: "fa-futbol",
+          desc: "أرضية نجيل صناعي عالية الجودة، إضاءة ليلية كاشفة، وغرف تغيير ملابس متكاملة للحجز الفردي والدورات.",
+          price: "احجز بالساعة"
+        },
+        {
+          id: "football-academy",
+          title: "أكاديمية كرة القدم",
+          coach: "كابتن أحمد ياقوت",
+          badge: "تأسيس وبطولات",
+          icon: "fa-trophy",
+          desc: "تدريبات احترافية لتنمية المهارات واللياقة البدنية لجميع الأعمار تحت إشراف كابتن أحمد ياقوت.",
+          price: "اشتراك شهري"
+        },
+        {
+          id: "kungfu",
+          title: "نادي الكونغ فو",
+          coach: "كابتن حسن دسوقي",
+          badge: "دفاع عن النفس",
+          icon: "fa-hand-fist",
+          desc: "تعليم فنون الكونغ فو، اللياقة القتالية، المرونة، والانضباط البدني والذهني مع كابتن حسن دسوقي.",
+          price: "حصص أسبوعية"
+        },
+        {
+          id: "karate",
+          title: "نادي الكاراتيه",
+          coach: "كابتن مصطفى صالح",
+          badge: "أحزمة وبطولات",
+          icon: "fa-medal",
+          desc: "تدريبات الكاراتيه التقليدي والرياضي وتأهيل اللاعبين لاختبارات الأحزمة والبطولات مع كابتن مصطفى صالح.",
+          price: "اشتراك شهري"
+        },
+        {
+          id: "cyber",
+          title: "السايبر والألعاب",
+          coach: "شغال 24 ساعة",
+          badge: "أجهزة حديثة",
+          icon: "fa-gamepad",
+          desc: "أحدث أجهزة الجيمنج والبلايستيشن وشبكة إنترنت فائقة السرعة بأجواء حماسية ومريحة.",
+          price: "متاح 24/7"
+        },
+        {
+          id: "cafe",
+          title: "كافيه السلام",
+          coach: "مشروبات وسناكس",
+          badge: "شاشات مباريات",
+          icon: "fa-mug-hot",
+          desc: "مشروبات ساخنة وباردة، عصائر فريش، وجلسات مريحة لمتابعة أهم المباريات مع أصحابك.",
+          price: "خدمة 24 ساعة"
+        },
+        {
+          id: "amusement",
+          title: "ملاهي الأطفال",
+          coach: "ألعاب آمنة",
+          badge: "ترفيه عائلي",
+          icon: "fa-ferris-wheel",
+          desc: "منطقة ألعاب ترفيهية متكاملة وآمنة للأطفال للاستمتاع بأجمل الأوقات طوال اليوم.",
+          price: "تذاكر وألعاب"
+        }
+      ]
+    };
+
+    // SHA-256 Digest Helper (keeps admin secret out of plaintext source)
+    const DEFAULT_ADMIN_DIGEST = "e00b7152e1615800e2c7bc613e048b8d72670f8d2d9c92d8f0f99180823d2d37";
+
+    async function computeSHA256(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    // Structured Database Engine (LocalStorage + Optional Firebase Realtime Sync)
+    let siteData = JSON.parse(localStorage.getItem("alsalam_db_config")) || DEFAULT_DATA;
+    let usersDB = JSON.parse(localStorage.getItem("alsalam_db_users")) || [];
+    let bookings = JSON.parse(localStorage.getItem("alsalam_db_bookings")) || [];
+    let adminDigest = localStorage.getItem("alsalam_admin_digest") || DEFAULT_ADMIN_DIGEST;
+    let firebaseUrl = localStorage.getItem("alsalam_firebase_url") || "";
+    let currentClient = JSON.parse(localStorage.getItem("alsalam_current_client")) || null;
+    let isAdminLogged = sessionStorage.getItem("alsalam_is_admin") === "true";
+
+    async function persistDatabase() {
+      localStorage.setItem("alsalam_db_config", JSON.stringify(siteData));
+      localStorage.setItem("alsalam_db_users", JSON.stringify(usersDB));
+      localStorage.setItem("alsalam_db_bookings", JSON.stringify(bookings));
+
+      if (firebaseUrl) {
+        try {
+          const cleanUrl = firebaseUrl.replace(/\/+$/, "");
+          await fetch(`${cleanUrl}/alsalam_db.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ siteData, usersDB, bookings, updatedAt: Date.now() })
+          });
+        } catch (err) {
+          console.warn("Cloud sync offline:", err);
+        }
+      }
+    }
+
+    async function syncFromCloud(notify = false) {
+      if (!firebaseUrl) return;
+      try {
+        const cleanUrl = firebaseUrl.replace(/\/+$/, "");
+        const res = await fetch(`${cleanUrl}/alsalam_db.json`);
+        const remote = await res.json();
+        if (remote) {
+          if (remote.siteData) siteData = remote.siteData;
+          if (Array.isArray(remote.usersDB)) usersDB = remote.usersDB;
+          if (Array.isArray(remote.bookings)) bookings = remote.bookings;
+          localStorage.setItem("alsalam_db_config", JSON.stringify(siteData));
+          localStorage.setItem("alsalam_db_users", JSON.stringify(usersDB));
+          localStorage.setItem("alsalam_db_bookings", JSON.stringify(bookings));
+          renderSite();
+          updateClientUI();
+          if (isAdminLogged) {
+            renderBookingsList();
+            renderUsersList();
+          }
+          if (notify) showToast("☁️ تم تحديث البيانات من السحابة بنجاح");
+        }
+      } catch (err) {
+        if (notify) showToast("⚠️ تعذر الاتصال بقاعدة البيانات السحابية");
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3400);
+    }
+
+    function setTextSafe(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function renderSite() {
+      setTextSafe("nav-site-name", siteData.siteName);
+      setTextSafe("hero-title", siteData.siteName + " المتكامل");
+      setTextSafe("hero-desc", siteData.heroDesc);
+      setTextSafe("hero-location", siteData.location);
+      setTextSafe("hero-manager", siteData.manager);
+      setTextSafe("hero-phone", siteData.phone);
+      setTextSafe("contact-manager-name", siteData.manager);
+      setTextSafe("footer-site-name", siteData.siteName);
+      setTextSafe("footer-manager", siteData.manager);
+
+      document.querySelectorAll(".phone-display").forEach(el => el.textContent = siteData.phone);
+      const cleanPhone = siteData.phone.replace(/^0/, "20");
+      const waLink = document.getElementById("direct-wa-link");
+      const callLink = document.getElementById("direct-call-link");
+      if (waLink) waLink.href = `https://wa.me/${cleanPhone}`;
+      if (callLink) callLink.href = `tel:${siteData.phone}`;
+
+      const container = document.getElementById("services-container");
+      const select = document.getElementById("guest-service");
+      if (!container || !select) return;
+      container.innerHTML = "";
+      select.innerHTML = "";
+
+      siteData.services.forEach(srv => {
+        const card = document.createElement("div");
+        card.className = "service-card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-icon"><i class="fa-solid ${srv.icon}"></i></div>
+              <span class="card-badge">${srv.badge}</span>
+            </div>
+            <h4>${srv.title}</h4>
+            <div class="coach-tag"><i class="fa-solid fa-award"></i> ${srv.coach}</div>
+            <p>${srv.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span class="price-tag">${srv.price}</span>
+            <button class="btn btn-glass" style="padding:7px 14px; font-size:0.85rem;" onclick="quickSelectService('${srv.title}')">
+              احجز الآن <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const opt = document.createElement("option");
+        opt.value = `${srv.title} (${srv.coach})`;
+        opt.textContent = `${srv.title} - ${srv.coach}`;
+        select.appendChild(opt);
+      });
+
+      initTiltEffect();
+      updateAdminNavState();
+      renderBookedSlotsPreview();
+    }
+
+    function quickSelectService(title) {
+      const select = document.getElementById("guest-service");
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value.startsWith(title)) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+      renderBookedSlotsPreview();
+      document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+      if (!currentClient) {
+        setTimeout(() => openClientAuthModal(), 450);
+      }
+    }
+
+    // Live Slot Availability Checker
+    function renderBookedSlotsPreview() {
+      const box = document.getElementById("booked-slots-container");
+      if (!box) return;
+      const selectedDate = document.getElementById("guest-date").value;
+      const selectedService = document.getElementById("guest-service").value;
+
+      const dayBookings = bookings.filter(b =>
+        b.date === selectedDate &&
+        b.service === selectedService &&
+        b.status !== "busy"
+      );
+
+      if (dayBookings.length === 0) {
+        box.innerHTML = `<span class="slot-badge slot-free"><i class="fa-solid fa-circle-check"></i> جميع الأوقات متاحة حالياً في هذا اليوم</span>`;
+        return;
+      }
+
+      box.innerHTML = dayBookings.map(b => `
+        <span class="slot-badge">
+          <i class="fa-solid fa-clock"></i> ${b.time} (${b.status === "confirmed" ? "محجوز ومؤكد" : "طلب قيد المراجعة"})
+        </span>
+      `).join("");
+    }
+
+    // Client Auth & Registration System
+    function openClientAuthModal() {
+      document.getElementById("client-auth-modal").classList.add("open");
+    }
+
+    function switchClientAuthTab(mode) {
+      document.getElementById("auth-tab-register").classList.toggle("active", mode === "register");
+      document.getElementById("auth-tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("client-register-form").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("client-login-form").style.display = mode === "login" ? "block" : "none";
+    }
+
+    document.getElementById("client-register-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = document.getElementById("reg-client-name").value.trim();
+      const phone = document.getElementById("reg-client-phone").value.trim();
+      const pass = document.getElementById("reg-client-pass").value;
+
+      if (!/^01[0-9]{9}$/.test(phone)) {
+        showToast("⚠️ يرجى إدخال رقم موبايل مصري صحيح مكون من 11 رقم");
+        return;
+      }
+
+      if (usersDB.some(u => u.phone === phone)) {
+        showToast("⚠️ هذا الرقم مسجل بالفعل! يمكنك تسجيل الدخول مباشرة");
+        switchClientAuthTab("login");
+        document.getElementById("login-client-phone").value = phone;
+        return;
+      }
+
+      const passHash = await computeSHA256(pass);
+      const newUser = {
+        id: Date.now(),
+        name,
+        phone,
+        passHash,
+        createdAt: new Date().toLocaleDateString("ar-EG")
+      };
+
+      usersDB.unshift(newUser);
+      currentClient = { id: newUser.id, name: newUser.name, phone: newUser.phone };
+      localStorage.setItem("alsalam_current_client", JSON.stringify(currentClient));
+      await persistDatabase();
+
+      closeModal("client-auth-modal");
+      e.target.reset();
+      updateClientUI();
+      showToast(`🎉 أهلاً بك يا ${name}! تم تسجيل حسابك بنجاح`);
+    });
+
+    document.getElementById("client-login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const phone = document.getElementById("login-client-phone").value.trim();
+      const pass = document.getElementById("login-client-pass").value;
+      const passHash = await computeSHA256(pass);
+
+      const user = usersDB.find(u => u.phone === phone && u.passHash === passHash);
+      if (!user) {
+        showToast("❌ رقم الهاتف أو كلمة المرور غير صحيحة");
+        return;
+      }
+
+      currentClient = { id: user.id, name: user.name, phone: user.phone };
+      localStorage.setItem("alsalam_current_client", JSON.stringify(currentClient));
+      closeModal("client-auth-modal");
+      e.target.reset();
+      updateClientUI();
+      showToast(`👋 مرحباً بعودتك يا ${user.name}`);
+    });
+
+    function logoutClient() {
+      currentClient = null;
+      localStorage.removeItem("alsalam_current_client");
+      updateClientUI();
+      showToast("تم تسجيل خروج العميل");
+    }
+
+    function updateClientUI() {
+      const navArea = document.getElementById("nav-client-area");
+      const gate = document.getElementById("booking-auth-gate");
+      const form = document.getElementById("booking-form");
+
+      if (currentClient) {
+        navArea.innerHTML = `
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="user-chip" onclick="openMyBookingsModal()">
+              <i class="fa-solid fa-circle-user"></i> ${currentClient.name} (حجوزاتي)
+            </span>
+          </div>
+        `;
+        gate.style.display = "none";
+        form.style.display = "block";
+        document.getElementById("logged-client-banner").textContent = `${currentClient.name} (${currentClient.phone})`;
+        document.getElementById("guest-name").value = currentClient.name;
+        document.getElementById("guest-phone").value = currentClient.phone;
+      } else {
+        navArea.innerHTML = `
+          <button class="btn btn-glass" onclick="openClientAuthModal()">
+            <i class="fa-solid fa-user"></i> تسجيل / دخول العميل
+          </button>
+        `;
+        gate.style.display = "block";
+        form.style.display = "none";
+      }
+    }
+
+    function openMyBookingsModal() {
+      if (!currentClient) return;
+      const list = document.getElementById("client-bookings-list");
+      const myOrders = bookings.filter(b => b.phone === currentClient.phone);
+
+      if (myOrders.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">لم تقم بأي حجوزات حتى الآن.</p>`;
+      } else {
+        const statusMap = {
+          pending: { text: "قيد المراجعة من الإدارة", cls: "status-pending" },
+          confirmed: { text: "✅ الميعاد متاح وتم التأكيد", cls: "status-confirmed" },
+          busy: { text: "❌ الميعاد غير متاح", cls: "status-busy" }
+        };
+        list.innerHTML = myOrders.map(b => {
+          const st = statusMap[b.status] || statusMap.pending;
+          return `
+            <div class="booking-item">
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                  <strong>${b.service}</strong>
+                  <span class="status-pill ${st.cls}">${st.text}</span>
+                </div>
+                <div style="font-size:0.88rem; color:var(--text-muted);">
+                  📅 ${b.date} | ⏰ ${b.time} ${b.notes ? `| 📝 ${b.notes}` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("my-bookings-modal").classList.add("open");
+    }
+
+    // 3D Tilt & Mouse Glow
+    function initTiltEffect() {
+      document.querySelectorAll(".service-card").forEach(card => {
+        card.addEventListener("mousemove", e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty("--mouse-x", `${x}px`);
+          card.style.setProperty("--mouse-y", `${y}px`);
+          const rotateX = ((y / rect.height) - 0.5) * -10;
+          const rotateY = ((x / rect.width) - 0.5) * 10;
+          card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "perspective(900px) rotateX(0) rotateY(0) translateY(0)";
+        });
+      });
+    }
+
+    // Booking Form Submit
+    document.getElementById("booking-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!currentClient) {
+        openClientAuthModal();
+        return;
+      }
+
+      const newBooking = {
+        id: Date.now(),
+        userId: currentClient.id,
+        name: document.getElementById("guest-name").value.trim(),
+        phone: currentClient.phone,
+        service: document.getElementById("guest-service").value,
+        date: document.getElementById("guest-date").value,
+        time: document.getElementById("guest-time").value,
+        notes: document.getElementById("guest-notes").value.trim(),
+        status: "pending"
+      };
+
+      bookings.unshift(newBooking);
+      await persistDatabase();
+
+      document.getElementById("guest-notes").value = "";
+      renderBookedSlotsPreview();
+      showToast("✅ تم تسجيل طلب حجزك في قاعدة البيانات! الإدارة ستكلمك فوراً.");
+    });
+
+    // Admin Auth & Modal Logic
+    function updateAdminNavState() {
+      const btn = document.getElementById("admin-nav-btn");
+      const label = document.getElementById("admin-btn-label");
+      if (isAdminLogged) {
+        btn.classList.add("btn-admin-active");
+        label.textContent = "لوحة الأدمن (مفتوحة)";
+      } else {
+        btn.classList.remove("btn-admin-active");
+        label.textContent = "دخول الإدارة";
+      }
+    }
+
+    function handleAdminButton() {
+      if (isAdminLogged) {
+        openAdminDashboard();
+      } else {
+        document.getElementById("login-modal").classList.add("open");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.getElementById("admin-login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const entered = document.getElementById("admin-pass-input").value.trim();
+      const enteredDigest = await computeSHA256(entered);
+
+      if (enteredDigest === adminDigest) {
+        isAdminLogged = true;
+        sessionStorage.setItem("alsalam_is_admin", "true");
+        closeModal("login-modal");
+        document.getElementById("admin-pass-input").value = "";
+        updateAdminNavState();
+        openAdminDashboard();
+        showToast("🔓 تم التحقق بنجاح — مرحباً بك في لوحة الإدارة");
+      } else {
+        showToast("❌ رمز المرور غير صحيح");
+      }
+    });
+
+    function logoutAdmin() {
+      isAdminLogged = false;
+      sessionStorage.removeItem("alsalam_is_admin");
+      closeModal("admin-modal");
+      updateAdminNavState();
+      showToast("تم تسجيل الخروج من وضع الإدارة");
+    }
+
+    function openAdminDashboard() {
+      renderBookingsList();
+      renderUsersList();
+      populateCMSFields();
+      document.getElementById("firebase-url-input").value = firebaseUrl;
+      document.getElementById("admin-modal").classList.add("open");
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll("#admin-modal .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-bookings").style.display = tab === "bookings" ? "block" : "none";
+      document.getElementById("tab-users").style.display = tab === "users" ? "block" : "none";
+      document.getElementById("tab-cms").style.display = tab === "cms" ? "block" : "none";
+      document.getElementById("tab-database").style.display = tab === "database" ? "block" : "none";
+      document.getElementById("tab-security").style.display = tab === "security" ? "block" : "none";
+    }
+
+    function renderBookingsList() {
+      document.getElementById("admin-bookings-count").textContent = bookings.length;
+      const list = document.getElementById("bookings-list");
+      if (bookings.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">لا توجد حجوزات مسجلة حتى الآن.</p>`;
+        return;
+      }
+      list.innerHTML = bookings.map(b => {
+        const statusMap = {
+          pending: { text: "قيد المراجعة", cls: "status-pending" },
+          confirmed: { text: "متاح ومؤكد", cls: "status-confirmed" },
+          busy: { text: "غير متاح", cls: "status-busy" }
+        };
+        const st = statusMap[b.status] || statusMap.pending;
+        const waNum = b.phone.replace(/^0/, "20");
+        const waMsg = encodeURIComponent(`أهلاً كابتن ${b.name}، بخصوص حجز (${b.service}) يوم ${b.date} الساعة ${b.time} في ${siteData.siteName}: الميعاد متاح وتم تأكيد حجزك!`);
+        return `
+          <div class="booking-item">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                <strong>${b.name}</strong>
+                <span class="status-pill ${st.cls}">${st.text}</span>
+              </div>
+              <div style="font-size:0.88rem; color:var(--text-muted);">
+                📱 ${b.phone} | 🏆 ${b.service}<br>
+                📅 ${b.date} ⏰ ${b.time} ${b.notes ? `| 📝 ${b.notes}` : ""}
+              </div>
+            </div>
+            <div class="admin-actions">
+              <a href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" class="mini-btn" style="background:#25d366; color:#04200e;">
+                <i class="fa-brands fa-whatsapp"></i> واتساب
+              </a>
+              <button class="mini-btn" style="background:#10b981; color:#04130d;" onclick="updateBookingStatus(${b.id}, 'confirmed')">تأكيد</button>
+              <button class="mini-btn" style="background:#f59e0b; color:#1a1002;" onclick="updateBookingStatus(${b.id}, 'busy')">غير متاح</button>
+              <button class="mini-btn" style="background:#ef4444; color:#fff;" onclick="deleteBooking(${b.id})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderUsersList() {
+      document.getElementById("admin-users-count").textContent = usersDB.length;
+      const list = document.getElementById("users-list");
+      const query = (document.getElementById("admin-user-search")?.value || "").trim().toLowerCase();
+      const filtered = usersDB.filter(u =>
+        u.name.toLowerCase().includes(query) || u.phone.includes(query)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">لا يوجد عملاء مسجلون مطابقون للبحث.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(u => {
+        const count = bookings.filter(b => b.phone === u.phone).length;
+        const waNum = u.phone.replace(/^0/, "20");
+        return `
+          <div class="booking-item">
+            <div>
+              <strong>${u.name}</strong>
+              <div style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">
+                📱 ${u.phone} | 📅 تاريخ التسجيل: ${u.createdAt || "مسجل"} | 🎟️ عدد الحجوزات: ${count}
+              </div>
+            </div>
+            <div class="admin-actions">
+              <a href="https://wa.me/${waNum}" target="_blank" class="mini-btn" style="background:#25d366; color:#04200e;">
+                <i class="fa-brands fa-whatsapp"></i> مراسلة
+              </a>
+              <button class="mini-btn" style="background:#ef4444; color:#fff;" onclick="deleteUser(${u.id})">حذف العميل</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteUser(id) {
+      usersDB = usersDB.filter(u => u.id !== id);
+      await persistDatabase();
+      renderUsersList();
+      showToast("تم حذف العميل من قاعدة البيانات");
+    }
+
+    async function updateBookingStatus(id, status) {
+      bookings = bookings.map(b => b.id === id ? { ...b, status } : b);
+      await persistDatabase();
+      renderBookingsList();
+      renderBookedSlotsPreview();
+      showToast("تم تحديث حالة الحجز");
+    }
+
+    async function deleteBooking(id) {
+      bookings = bookings.filter(b => b.id !== id);
+      await persistDatabase();
+      renderBookingsList();
+      renderBookedSlotsPreview();
+      showToast("تم حذف الحجز");
+    }
+
+    // Cloud Sync & JSON Backup
+    async function saveFirebaseConfig() {
+      firebaseUrl = document.getElementById("firebase-url-input").value.trim();
+      localStorage.setItem("alsalam_firebase_url", firebaseUrl);
+      if (firebaseUrl) {
+        await persistDatabase();
+        showToast("☁️ تم ربط قاعدة البيانات السحابية ومزامنة البيانات");
+      } else {
+        showToast("تم العمل بقاعدة البيانات المحلية");
+      }
+    }
+
+    function exportDatabaseJSON() {
+      const payload = JSON.stringify({ siteData, usersDB, bookings }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `alsalam-database-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importDatabaseJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.siteData) siteData = parsed.siteData;
+          if (Array.isArray(parsed.usersDB)) usersDB = parsed.usersDB;
+          if (Array.isArray(parsed.bookings)) bookings = parsed.bookings;
+          await persistDatabase();
+          renderSite();
+          renderBookingsList();
+          renderUsersList();
+          showToast("✅ تم استعادة قاعدة البيانات بنجاح");
+        } catch {
+          showToast("❌ ملف قاعدة البيانات غير صالح");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // CMS Functions
+    function populateCMSFields() {
+      document.getElementById("cms-name").value = siteData.siteName;
+      document.getElementById("cms-location").value = siteData.location;
+      document.getElementById("cms-manager").value = siteData.manager;
+      document.getElementById("cms-phone").value = siteData.phone;
+      document.getElementById("cms-desc").value = siteData.heroDesc;
+
+      const editor = document.getElementById("cms-services-editor");
+      editor.innerHTML = siteData.services.map((s, idx) => `
+        <div class="cms-card-edit">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم القسم</label>
+              <input type="text" id="srv-title-${idx}" value="${s.title}" />
+            </div>
+            <div class="form-group">
+              <label>اسم الكابتن / الميزة</label>
+              <input type="text" id="srv-coach-${idx}" value="${s.coach}" />
+            </div>
+            <div class="form-group">
+              <label>السعر / النظام</label>
+              <input type="text" id="srv-price-${idx}" value="${s.price}" />
+            </div>
+            <div class="form-group">
+              <label>الوصف</label>
+              <input type="text" id="srv-desc-${idx}" value="${s.desc}" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveCMSChanges() {
+      siteData.siteName = document.getElementById("cms-name").value;
+      siteData.location = document.getElementById("cms-location").value;
+      siteData.manager = document.getElementById("cms-manager").value;
+      siteData.phone = document.getElementById("cms-phone").value;
+      siteData.heroDesc = document.getElementById("cms-desc").value;
+
+      siteData.services = siteData.services.map((s, idx) => ({
+        ...s,
+        title: document.getElementById(`srv-title-${idx}`).value,
+        coach: document.getElementById(`srv-coach-${idx}`).value,
+        price: document.getElementById(`srv-price-${idx}`).value,
+        desc: document.getElementById(`srv-desc-${idx}`).value
+      }));
+
+      await persistDatabase();
+      renderSite();
+      showToast("🎉 تم حفظ التعديلات وتحديث الموقع بنجاح!");
+    }
+
+    async function changeAdminPassword() {
+      const newPass = document.getElementById("new-admin-pass").value.trim();
+      if (newPass.length < 4) {
+        showToast("يجب أن يكون الرمز 4 أرقام أو حروف على الأقل");
+        return;
+      }
+      adminDigest = await computeSHA256(newPass);
+      localStorage.setItem("alsalam_admin_digest", adminDigest);
+      document.getElementById("new-admin-pass").value = "";
+      showToast("🔐 تم تحديث رمز الأدمن المشفر بنجاح");
+    }
+
+    // Scroll Reveal & Counter Animation
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          entry.target.querySelectorAll(".stat-num").forEach(counter => {
+            if (counter.dataset.done) return;
+            counter.dataset.done = "true";
+            const target = +counter.dataset.target;
+            let count = 0;
+            const step = Math.ceil(target / 30);
+            const timer = setInterval(() => {
+              count += step;
+              if (count >= target) {
+                counter.textContent = target;
+                clearInterval(timer);
+              } else {
+                counter.textContent = count;
+              }
+            }, 35);
+          });
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Set default date to today & initialize safely after DOM is ready
+    window.addEventListener("DOMContentLoaded", () => {
+      const dateInput = document.getElementById("guest-date");
+      if (dateInput) dateInput.valueAsDate = new Date();
+      renderSite();
+      updateClientUI();
+      syncFromCloud(false);
+    });
+  </script>
+</body>
+</html>
