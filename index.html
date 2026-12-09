@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملعب السلام الرياضي - خورشيد | 24 ساعة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: rgba(17, 25, 40, 0.72);
+      --border-glass: rgba(255, 255, 255, 0.1);
+      --primary: #10b981;
+      --primary-glow: rgba(16, 185, 129, 0.45);
+      --accent: #06b6d4;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Animated Neon Orbs Background */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      animation: floatOrb 14s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: #10b981;
+      top: -100px;
+      right: -80px;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: #06b6d4;
+      bottom: 10%;
+      left: -100px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      background: #8b5cf6;
+      top: 45%;
+      right: 35%;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-40px, 50px) scale(1.15); }
+    }
+
+    /* Grid Overlay */
+    .grid-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(18px);
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .nav-container {
+      max-width: 1250px;
+      margin: auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      color: #04130d;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #059669);
+      color: #03150e;
+      box-shadow: 0 6px 20px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px var(--primary-glow);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--primary);
+    }
+
+    .btn-admin-active {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #1a1002;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1250px;
+      margin: auto;
+      padding: 65px 20px 45px;
+      text-align: center;
+    }
+
+    .badge-24 {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      animation: pulseBadge 2.2s infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+
+    .hero h2 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      background: linear-gradient(to left, #ffffff, #34d399, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 740px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 1.12rem;
+      line-height: 1.75;
+    }
+
+    .hero-meta {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .meta-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-pill i {
+      color: var(--primary);
+    }
+
+    /* Stats Counter */
+    .stats-bar {
+      max-width: 1000px;
+      margin: 20px auto 50px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      padding: 0 20px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .stat-box:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    /* Section Headings */
+    .section {
+      max-width: 1250px;
+      margin: 0 auto 70px;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .section-title h3 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+    }
+
+    /* 3D Tilt Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .service-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      padding: 26px;
+      backdrop-filter: blur(14px);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .service-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(16, 185, 129, 0.16), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .service-card:hover::before {
+      opacity: 1;
+    }
+
+    .service-card:hover {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .card-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .card-badge {
+      background: rgba(6, 182, 212, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .service-card h4 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .coach-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .service-card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      gap: 10px;
+    }
+
+    .price-tag {
+      font-weight: 800;
+      color: #34d399;
+      font-size: 0.92rem;
+    }
+
+    /* Booking Section */
+    .booking-wrapper {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 880px) {
+      .booking-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 30px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(9, 14, 26, 0.85);
+      color: #fff;
+      font-size: 0.96rem;
+      outline: none;
+      transition: 0.25s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .direct-contact-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.14), rgba(17, 25, 40, 0.88));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .priority-note {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: #05200f;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .btn-call {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-glass);
+      color: #fff;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 15, 0.82);
+      backdrop-filter: blur(10px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      animation: popIn 0.25s ease;
+    }
+
+    .modal-box.small {
+      max-width: 420px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .close-btn {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    /* Admin Tabs */
+    .admin-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #04130d;
+      border-color: var(--primary);
+    }
+
+    .booking-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .status-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .status-confirmed { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-busy { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: all 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #065f46;
+      border: 1px solid #34d399;
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: 0.35s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-glass);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      background: rgba(5, 8, 15, 0.9);
+    }
+
+    .cms-card-edit {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-glass);
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-pattern"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-futbol"></i></div>
+        <div class="brand-text">
+          <h1 id="nav-site-name">ملعب السلام الرياضي</h1>
+          <span id="nav-site-sub">خورشيد • شغال 24 ساعة</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#services">المرافق والأكاديميات</a>
+        <a href="#booking">احجز ميعادك</a>
+        <button id="admin-nav-btn" class="btn btn-glass" onclick="handleAdminButton()">
+          <i class="fa-solid fa-user-shield"></i> <span id="admin-btn-label">دخول الإدارة</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero reveal">
+    <div class="badge-24">
+      <i class="fa-solid fa-bolt"></i>
+      <span id="hero-badge">مفتوح 24 ساعة طوال أيام الأسبوع</span>
+    </div>
+    <h2 id="hero-title">ملعب السلام الرياضي المتكامل</h2>
+    <p id="hero-desc">
+      وجهتك الرياضية والترفيهية الأولى في منطقة خورشيد — ملعب خماسي، أكاديميات رياضية معتمدة، سايبر، كافيه، وملاهي أطفال في مكان واحد.
+    </p>
+
+    <div class="hero-meta">
+      <div class="meta-pill"><i class="fa-solid fa-location-dot"></i> <span id="hero-location">منطقة خورشيد - الإسكندرية</span></div>
+      <div class="meta-pill"><i class="fa-solid fa-user-tie"></i> إدارة: <span id="hero-manager">أ. أشرف هدهود</span></div>
+      <div class="meta-pill"><i class="fa-solid fa-phone"></i> <span id="hero-phone">01145455977</span></div>
+    </div>
+
+    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+      <a href="#booking" class="btn btn-primary"><i class="fa-solid fa-calendar-check"></i> سجل ميعادك الآن (الأولوية للأونلاين)</a>
+      <a href="#services" class="btn btn-glass"><i class="fa-solid fa-layer-group"></i> استكشف الأقسام</a>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-bar reveal">
+    <div class="stat-box">
+      <div class="stat-num" data-target="24">0</div>
+      <div class="stat-label">ساعة عمل يومياً</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-target="7">0</div>
+      <div class="stat-label">مرافق وأكاديميات</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-target="3">0</div>
+      <div class="stat-label">كباتن ومدربين نخبة</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-target="100">0</div>
+      <div class="stat-label">% متعة وأمان</div>
+    </div>
+  </div>
+
+  <!-- Services & Academies -->
+  <section id="services" class="section reveal">
+    <div class="section-title">
+      <h3>المرافق والأكاديميات الرياضية</h3>
+      <p>اختر النشاط المناسب واضغط احجز لتسجيل ميعادك فوراً</p>
+    </div>
+
+    <div class="cards-grid" id="services-container"></div>
+  </section>
+
+  <!-- Booking Section -->
+  <section id="booking" class="section reveal">
+    <div class="section-title">
+      <h3>نظام الحجز الذكي</h3>
+      <p>سجل بياناتك والميعاد المطلوب وهنراجع الجدول ونكلمك فوراً للتأكيد</p>
+    </div>
+
+    <div class="booking-wrapper">
+      <!-- Primary Form -->
+      <div class="glass-panel">
+        <div class="priority-note">
+          <i class="fa-solid fa-star"></i> الشرط الأول والأسرع: سجل الميعاد ورقمك هنا، ولو الميعاد فاضي الإدارة هتكلمك فوراً لتأكيد الحجز.
+        </div>
+
+        <form id="booking-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الاسم بالكامل *</label>
+              <input type="text" id="guest-name" placeholder="اكتب اسمك هنا" required />
+            </div>
+
+            <div class="form-group">
+              <label>رقم الموبايل / واتساب *</label>
+              <input type="tel" id="guest-phone" placeholder="01xxxxxxxxx" required />
+            </div>
+
+            <div class="form-group">
+              <label>القسم / النشاط المطلوب *</label>
+              <select id="guest-service" required></select>
+            </div>
+
+            <div class="form-group">
+              <label>التاريخ المطلوب *</label>
+              <input type="date" id="guest-date" required />
+            </div>
+
+            <div class="form-group">
+              <label>الساعة المطلوبة *</label>
+              <input type="time" id="guest-time" required />
+            </div>
+
+            <div class="form-group">
+              <label>عدد الساعات / ملاحظات</label>
+              <input type="text" id="guest-notes" placeholder="مثال: ساعتين كورة أو اشتراك شهري" />
+            </div>
+
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:14px; font-size:1.05rem;">
+                <i class="fa-solid fa-paper-plane"></i> إرسال طلب الحجز
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Secondary Direct Contact -->
+      <div class="glass-panel direct-contact-card">
+        <div>
+          <span class="card-badge" style="margin-bottom:12px; display:inline-block;">خيار بديل للتواصل</span>
+          <h4 style="font-size:1.4rem; margin-bottom:10px;">تواصل مباشر مع الإدارة</h4>
+          <p style="color:var(--text-muted); line-height:1.7; font-size:0.95rem;">
+            لو مستعجل أو حابب تستفسر عن مواعيد الأكاديميات (كورة - كونغ فو - كاراتيه) أو توافر الملعب والسايبر، تقدر تتواصل مباشرة مع إدارة <strong id="contact-manager-name" style="color:#fff;">أ. أشرف هدهود</strong>.
+          </p>
+        </div>
+
+        <div class="contact-actions">
+          <a id="direct-wa-link" href="https://wa.me/201145455977" target="_blank" class="btn btn-whatsapp">
+            <i class="fa-brands fa-whatsapp"></i> مراسلة واتساب (<span class="phone-display">01145455977</span>)
+          </a>
+          <a id="direct-call-link" href="tel:01145455977" class="btn btn-call">
+            <i class="fa-solid fa-phone-volume"></i> اتصال هاتفي مباشر
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 <strong id="footer-site-name">ملعب السلام الرياضي</strong> - منطقة خورشيد | إدارة <strong id="footer-manager">أ. أشرف هدهود</strong></p>
+    <p style="margin-top:8px; font-size:0.85rem;">
+      <a href="javascript:void(0)" onclick="handleAdminButton()" style="color:var(--primary); text-decoration:none;">لوحة تحكم الأدمن</a>
+    </p>
+  </footer>
+
+  <!-- Admin Login Modal -->
+  <div id="login-modal" class="modal-backdrop">
+    <div class="modal-box small">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-lock" style="color:var(--gold);"></i> تسجيل دخول الأدمن</h4>
+        <button class="close-btn" onclick="closeModal('login-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="admin-login-form">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>رمز المرور السري للإدارة</label>
+          <input type="password" id="admin-pass-input" placeholder="أدخل رمز الأدمن (الافتراضي 1234)" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">دخول لوحة التحكم</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard & CMS Modal -->
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-sliders" style="color:var(--gold);"></i> لوحة تحكم الإدارة وتعديل الموقع</h4>
+        <div style="display:flex; gap:8px;">
+          <button class="mini-btn" style="background:#ef4444; color:#fff;" onclick="logoutAdmin()">تسجيل خروج</button>
+          <button class="close-btn" onclick="closeModal('admin-modal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchAdminTab('bookings', this)"><i class="fa-solid fa-calendar-days"></i> الحجوزات الواردة</button>
+        <button class="tab-btn" onclick="switchAdminTab('cms', this)"><i class="fa-solid fa-pen-to-square"></i> تعديل محتوى الموقع</button>
+        <button class="tab-btn" onclick="switchAdminTab('security', this)"><i class="fa-solid fa-key"></i> تغيير رمز الأدمن</button>
+      </div>
+
+      <!-- Tab 1: Bookings -->
+      <div id="tab-bookings">
+        <div id="bookings-list"></div>
+      </div>
+
+      <!-- Tab 2: CMS Editor -->
+      <div id="tab-cms" style="display:none;">
+        <h5 style="margin-bottom:12px; color:var(--primary);">البيانات الأساسية للمكان</h5>
+        <div class="form-grid" style="margin-bottom:20px;">
+          <div class="form-group">
+            <label>اسم المكان</label>
+            <input type="text" id="cms-name" />
+          </div>
+          <div class="form-group">
+            <label>العنوان</label>
+            <input type="text" id="cms-location" />
+          </div>
+          <div class="form-group">
+            <label>اسم المدير</label>
+            <input type="text" id="cms-manager" />
+          </div>
+          <div class="form-group">
+            <label>رقم التواصل (واتساب / اتصال)</label>
+            <input type="text" id="cms-phone" />
+          </div>
+          <div class="form-group full">
+            <label>الوصف الرئيسي</label>
+            <textarea id="cms-desc" rows="2"></textarea>
+          </div>
+        </div>
+
+        <h5 style="margin-bottom:12px; color:var(--primary);">تعديل الأقسام والكباتن والأسعار</h5>
+        <div id="cms-services-editor"></div>
+
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveCMSChanges()">
+          <i class="fa-solid fa-floppy-disk"></i> حفظ جميع التعديلات على الموقع
+        </button>
+      </div>
+
+      <!-- Tab 3: Security -->
+      <div id="tab-security" style="display:none;">
+        <div class="form-group" style="max-width:360px;">
+          <label>رمز المرور الجديد للأدمن</label>
+          <input type="text" id="new-admin-pass" placeholder="اكتب الرمز السري الجديد" />
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="changeAdminPassword()">حفظ الرمز الجديد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_DATA = {
+      siteName: "ملعب السلام الرياضي",
+      location: "منطقة خورشيد - الإسكندرية",
+      manager: "أ. أشرف هدهود",
+      phone: "01145455977",
+      heroDesc: "وجهتك الرياضية والترفيهية الأولى في منطقة خورشيد — ملعب خماسي، أكاديميات رياضية معتمدة، سايبر، كافيه، وملاهي أطفال في مكان واحد على مدار 24 ساعة.",
+      services: [
+        {
+          id: "pitch",
+          title: "الملعب الخماسي",
+          coach: "مفتوح 24 ساعة",
+          badge: "نجيل صناعي ممتاز",
+          icon: "fa-futbol",
+          desc: "أرضية نجيل صناعي عالية الجودة، إضاءة ليلية كاشفة، وغرف تغيير ملابس متكاملة للحجز الفردي والدورات.",
+          price: "احجز بالساعة"
+        },
+        {
+          id: "football-academy",
+          title: "أكاديمية كرة القدم",
+          coach: "كابتن أحمد ياقوت",
+          badge: "تأسيس وبطولات",
+          icon: "fa-trophy",
+          desc: "تدريبات احترافية لتنمية المهارات واللياقة البدنية لجميع الأعمار تحت إشراف كابتن أحمد ياقوت.",
+          price: "اشتراك شهري"
+        },
+        {
+          id: "kungfu",
+          title: "نادي الكونغ فو",
+          coach: "كابتن حسن دسوقي",
+          badge: "دفاع عن النفس",
+          icon: "fa-hand-fist",
+          desc: "تعليم فنون الكونغ فو، اللياقة القتالية، المرونة، والانضباط البدني والذهني مع كابتن حسن دسوقي.",
+          price: "حصص أسبوعية"
+        },
+        {
+          id: "karate",
+          title: "نادي الكاراتيه",
+          coach: "كابتن مصطفى صالح",
+          badge: "أحزمة وبطولات",
+          icon: "fa-medal",
+          desc: "تدريبات الكاراتيه التقليدي والرياضي وتأهيل اللاعبين لاختبارات الأحزمة والبطولات مع كابتن مصطفى صالح.",
+          price: "اشتراك شهري"
+        },
+        {
+          id: "cyber",
+          title: "السايبر والألعاب",
+          coach: "شغال 24 ساعة",
+          badge: "أجهزة حديثة",
+          icon: "fa-gamepad",
+          desc: "أحدث أجهزة الجيمنج والبلايستيشن وشبكة إنترنت فائقة السرعة بأجواء حماسية ومريحة.",
+          price: "متاح 24/7"
+        },
+        {
+          id: "cafe",
+          title: "كافيه السلام",
+          coach: "مشروبات وسناكس",
+          badge: "شاشات مباريات",
+          icon: "fa-mug-hot",
+          desc: "مشروبات ساخنة وباردة، عصائر فريش، وجلسات مريحة لمتابعة أهم المباريات مع أصحابك.",
+          price: "خدمة 24 ساعة"
+        },
+        {
+          id: "amusement",
+          title: "ملاهي الأطفال",
+          coach: "ألعاب آمنة",
+          badge: "ترفيه عائلي",
+          icon: "fa-ferris-wheel",
+          desc: "منطقة ألعاب ترفيهية متكاملة وآمنة للأطفال للاستمتاع بأجمل الأوقات طوال اليوم.",
+          price: "تذاكر وألعاب"
+        }
+      ]
+    };
+
+    let siteData = JSON.parse(localStorage.getItem("alsalam_site_data")) || DEFAULT_DATA;
+    let bookings = JSON.parse(localStorage.getItem("alsalam_bookings")) || [];
+    let adminPass = localStorage.getItem("alsalam_admin_pass") || "1234";
+    let isAdminLogged = sessionStorage.getItem("alsalam_is_admin") === "true";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function renderSite() {
+      document.getElementById("nav-site-name").textContent = siteData.siteName;
+      document.getElementById("hero-title").textContent = siteData.siteName + " المتكامل";
+      document.getElementById("hero-desc").textContent = siteData.heroDesc;
+      document.getElementById("hero-location").textContent = siteData.location;
+      document.getElementById("hero-manager").textContent = siteData.manager;
+      document.getElementById("hero-phone").textContent = siteData.phone;
+      document.getElementById("contact-manager-name").textContent = siteData.manager;
+      document.getElementById("footer-site-name").textContent = siteData.siteName;
+      document.getElementById("footer-manager").textContent = siteData.manager;
+
+      document.querySelectorAll(".phone-display").forEach(el => el.textContent = siteData.phone);
+      const cleanPhone = siteData.phone.replace(/^0/, "20");
+      document.getElementById("direct-wa-link").href = `https://wa.me/${cleanPhone}`;
+      document.getElementById("direct-call-link").href = `tel:${siteData.phone}`;
+
+      const container = document.getElementById("services-container");
+      const select = document.getElementById("guest-service");
+      container.innerHTML = "";
+      select.innerHTML = "";
+
+      siteData.services.forEach(srv => {
+        const card = document.createElement("div");
+        card.className = "service-card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-icon"><i class="fa-solid ${srv.icon}"></i></div>
+              <span class="card-badge">${srv.badge}</span>
+            </div>
+            <h4>${srv.title}</h4>
+            <div class="coach-tag"><i class="fa-solid fa-award"></i> ${srv.coach}</div>
+            <p>${srv.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span class="price-tag">${srv.price}</span>
+            <button class="btn btn-glass" style="padding:7px 14px; font-size:0.85rem;" onclick="quickSelectService('${srv.title}')">
+              احجز الآن <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const opt = document.createElement("option");
+        opt.value = `${srv.title} (${srv.coach})`;
+        opt.textContent = `${srv.title} - ${srv.coach}`;
+        select.appendChild(opt);
+      });
+
+      initTiltEffect();
+      updateAdminNavState();
+    }
+
+    function quickSelectService(title) {
+      const select = document.getElementById("guest-service");
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value.startsWith(title)) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+      document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // 3D Tilt & Mouse Glow
+    function initTiltEffect() {
+      document.querySelectorAll(".service-card").forEach(card => {
+        card.addEventListener("mousemove", e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty("--mouse-x", `${x}px`);
+          card.style.setProperty("--mouse-y", `${y}px`);
+          const rotateX = ((y / rect.height) - 0.5) * -10;
+          const rotateY = ((x / rect.width) - 0.5) * 10;
+          card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "perspective(900px) rotateX(0) rotateY(0) translateY(0)";
+        });
+      });
+    }
+
+    // Booking Form Submit
+    document.getElementById("booking-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const newBooking = {
+        id: Date.now(),
+        name: document.getElementById("guest-name").value.trim(),
+        phone: document.getElementById("guest-phone").value.trim(),
+        service: document.getElementById("guest-service").value,
+        date: document.getElementById("guest-date").value,
+        time: document.getElementById("guest-time").value,
+        notes: document.getElementById("guest-notes").value.trim(),
+        status: "pending"
+      };
+      bookings.unshift(newBooking);
+      localStorage.setItem("alsalam_bookings", JSON.stringify(bookings));
+      e.target.reset();
+      showToast("✅ تم استلام طلب حجزك! الإدارة ستتواصل معك فوراً للتأكيد.");
+    });
+
+    // Admin Auth & Modal Logic
+    function updateAdminNavState() {
+      const btn = document.getElementById("admin-nav-btn");
+      const label = document.getElementById("admin-btn-label");
+      if (isAdminLogged) {
+        btn.classList.add("btn-admin-active");
+        label.textContent = "لوحة الأدمن (مفتوحة)";
+      } else {
+        btn.classList.remove("btn-admin-active");
+        label.textContent = "دخول الإدارة";
+      }
+    }
+
+    function handleAdminButton() {
+      if (isAdminLogged) {
+        openAdminDashboard();
+      } else {
+        document.getElementById("login-modal").classList.add("open");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.getElementById("admin-login-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const entered = document.getElementById("admin-pass-input").value;
+      if (entered === adminPass) {
+        isAdminLogged = true;
+        sessionStorage.setItem("alsalam_is_admin", "true");
+        closeModal("login-modal");
+        document.getElementById("admin-pass-input").value = "";
+        updateAdminNavState();
+        openAdminDashboard();
+        showToast("🔓 مرحباً بك في وضع الأدمن");
+      } else {
+        showToast("❌ رمز المرور غير صحيح!");
+      }
+    });
+
+    function logoutAdmin() {
+      isAdminLogged = false;
+      sessionStorage.removeItem("alsalam_is_admin");
+      closeModal("admin-modal");
+      updateAdminNavState();
+      showToast("تم تسجيل الخروج من وضع الإدارة");
+    }
+
+    function openAdminDashboard() {
+      renderBookingsList();
+      populateCMSFields();
+      document.getElementById("admin-modal").classList.add("open");
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-bookings").style.display = tab === "bookings" ? "block" : "none";
+      document.getElementById("tab-cms").style.display = tab === "cms" ? "block" : "none";
+      document.getElementById("tab-security").style.display = tab === "security" ? "block" : "none";
+    }
+
+    function renderBookingsList() {
+      const list = document.getElementById("bookings-list");
+      if (bookings.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">لا توجد حجوزات مسجلة حتى الآن.</p>`;
+        return;
+      }
+      list.innerHTML = bookings.map(b => {
+        const statusMap = {
+          pending: { text: "قيد المراجعة", cls: "status-pending" },
+          confirmed: { text: "متاح ومؤكد", cls: "status-confirmed" },
+          busy: { text: "غير متاح", cls: "status-busy" }
+        };
+        const st = statusMap[b.status] || statusMap.pending;
+        const waNum = b.phone.replace(/^0/, "20");
+        const waMsg = encodeURIComponent(`أهلاً كابتن ${b.name}، بخصوص حجز (${b.service}) يوم ${b.date} الساعة ${b.time} في ${siteData.siteName}: الميعاد متاح وتم تأكيد حجزك!`);
+        return `
+          <div class="booking-item">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                <strong>${b.name}</strong>
+                <span class="status-pill ${st.cls}">${st.text}</span>
+              </div>
+              <div style="font-size:0.88rem; color:var(--text-muted);">
+                📱 ${b.phone} | 🏆 ${b.service}<br>
+                📅 ${b.date} ⏰ ${b.time} ${b.notes ? `| 📝 ${b.notes}` : ""}
+              </div>
+            </div>
+            <div class="admin-actions">
+              <a href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" class="mini-btn" style="background:#25d366; color:#04200e;">
+                <i class="fa-brands fa-whatsapp"></i> واتساب
+              </a>
+              <button class="mini-btn" style="background:#10b981; color:#04130d;" onclick="updateBookingStatus(${b.id}, 'confirmed')">تأكيد</button>
+              <button class="mini-btn" style="background:#f59e0b; color:#1a1002;" onclick="updateBookingStatus(${b.id}, 'busy')">غير متاح</button>
+              <button class="mini-btn" style="background:#ef4444; color:#fff;" onclick="deleteBooking(${b.id})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateBookingStatus(id, status) {
+      bookings = bookings.map(b => b.id === id ? { ...b, status } : b);
+      localStorage.setItem("alsalam_bookings", JSON.stringify(bookings));
+      renderBookingsList();
+      showToast("تم تحديث حالة الحجز");
+    }
+
+    function deleteBooking(id) {
+      bookings = bookings.filter(b => b.id !== id);
+      localStorage.setItem("alsalam_bookings", JSON.stringify(bookings));
+      renderBookingsList();
+      showToast("تم حذف الحجز");
+    }
+
+    // CMS Functions
+    function populateCMSFields() {
+      document.getElementById("cms-name").value = siteData.siteName;
+      document.getElementById("cms-location").value = siteData.location;
+      document.getElementById("cms-manager").value = siteData.manager;
+      document.getElementById("cms-phone").value = siteData.phone;
+      document.getElementById("cms-desc").value = siteData.heroDesc;
+
+      const editor = document.getElementById("cms-services-editor");
+      editor.innerHTML = siteData.services.map((s, idx) => `
+        <div class="cms-card-edit">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم القسم</label>
+              <input type="text" id="srv-title-${idx}" value="${s.title}" />
+            </div>
+            <div class="form-group">
+              <label>اسم الكابتن / الميزة</label>
+              <input type="text" id="srv-coach-${idx}" value="${s.coach}" />
+            </div>
+            <div class="form-group">
+              <label>السعر / النظام</label>
+              <input type="text" id="srv-price-${idx}" value="${s.price}" />
+            </div>
+            <div class="form-group">
+              <label>الوصف</label>
+              <input type="text" id="srv-desc-${idx}" value="${s.desc}" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveCMSChanges() {
+      siteData.siteName = document.getElementById("cms-name").value;
+      siteData.location = document.getElementById("cms-location").value;
+      siteData.manager = document.getElementById("cms-manager").value;
+      siteData.phone = document.getElementById("cms-phone").value;
+      siteData.heroDesc = document.getElementById("cms-desc").value;
+
+      siteData.services = siteData.services.map((s, idx) => ({
+        ...s,
+        title: document.getElementById(`srv-title-${idx}`).value,
+        coach: document.getElementById(`srv-coach-${idx}`).value,
+        price: document.getElementById(`srv-price-${idx}`).value,
+        desc: document.getElementById(`srv-desc-${idx}`).value
+      }));
+
+      localStorage.setItem("alsalam_site_data", JSON.stringify(siteData));
+      renderSite();
+      showToast("🎉 تم حفظ التعديلات وتحديث الموقع بنجاح!");
+    }
+
+    function changeAdminPassword() {
+      const newPass = document.getElementById("new-admin-pass").value.trim();
+      if (newPass.length < 4) {
+        showToast("يجب أن يكون الرمز 4 أرقام أو حروف على الأقل");
+        return;
+      }
+      adminPass = newPass;
+      localStorage.setItem("alsalam_admin_pass", adminPass);
+      document.getElementById("new-admin-pass").value = "";
+      showToast("🔐 تم تغيير رمز الأدمن بنجاح");
+    }
+
+    // Scroll Reveal & Counter Animation
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          entry.target.querySelectorAll(".stat-num").forEach(counter => {
+            if (counter.dataset.done) return;
+            counter.dataset.done = "true";
+            const target = +counter.dataset.target;
+            let count = 0;
+            const step = Math.ceil(target / 30);
+            const timer = setInterval(() => {
+              count += step;
+              if (count >= target) {
+                counter.textContent = target;
+                clearInterval(timer);
+              } else {
+                counter.textContent = count;
+              }
+            }, 35);
+          });
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Set default date to today
+    document.getElementById("guest-date").valueAsDate = new Date();
+    renderSite();
+  </script>
+</body>
+</html>
