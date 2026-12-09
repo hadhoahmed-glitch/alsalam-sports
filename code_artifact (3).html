@@ -1,0 +1,723 @@
+<!-- ... existing code ... -->
+    .status-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .status-confirmed { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-busy { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .admin-reply-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: #bae6fd;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .unread-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+      margin-left: 6px;
+    }
+
+    .security-banner {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .admin-actions {
+<!-- ... existing code ... -->
+      <form id="admin-login-form">
+        <div id="admin-lockout-banner" class="security-banner"></div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>رمز المرور الخاص بالإدارة</label>
+          <input type="password" id="admin-pass-input" placeholder="أدخل رمز المرور الخاص بالإدارة" autocomplete="off" required />
+        </div>
+        <button type="submit" id="admin-login-submit-btn" class="btn btn-primary" style="width:100%; justify-content:center;">تحقق ودخول</button>
+      </form>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+      <!-- Tab 2: Users Database -->
+      <div id="tab-users" style="display:none;">
+        <div class="form-group" style="margin-bottom:14px;">
+          <input type="text" id="admin-user-search" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="renderUsersList()" />
+        </div>
+        <div id="users-list"></div>
+      </div>
+
+      <!-- Tab 2.5: Security & Protection Logs -->
+      <div id="tab-protection" style="display:none;">
+        <div class="cms-card-edit">
+          <h5 style="color:var(--primary); margin-bottom:10px;"><i class="fa-solid fa-shield-halved"></i> إعدادات نظام الحماية</h5>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الحد الأقصى للطلبات لكل عميل في الساعة</label>
+              <input type="number" id="sec-rate-limit" min="1" max="50" />
+            </div>
+            <div class="form-group">
+              <label>مدة القفل المؤقت بعد المحاولات الخاطئة (بالدقائق)</label>
+              <input type="number" id="sec-lock-minutes" min="1" max="120" />
+            </div>
+            <div class="form-group">
+              <label>حظر الأرقام الوهمية / المتكررة تلقائياً</label>
+              <select id="sec-block-fake">
+                <option value="true">مفعل (حماية مشددة)</option>
+                <option value="false">معطل</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>إلغاء أي حظر مؤقت للأدمن حالياً</label>
+              <button type="button" class="btn btn-glass" onclick="clearAdminLockout()">فك القفل المؤقت الآن</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="saveSecuritySettings()">
+            <i class="fa-solid fa-check"></i> حفظ إعدادات الحماية
+          </button>
+        </div>
+
+        <div class="cms-card-edit">
+          <h5 style="color:var(--gold); margin-bottom:8px;"><i class="fa-solid fa-triangle-exclamation"></i> سجل التنبيهات الأمنية ومحاولات الدخول</h5>
+          <div id="security-logs-list" style="max-height:220px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: CMS Editor -->
+<!-- ... existing code ... -->
+    // Structured Database Engine (LocalStorage + Optional Firebase Realtime Sync)
+    let siteData = JSON.parse(localStorage.getItem("alsalam_db_config")) || DEFAULT_DATA;
+    let usersDB = JSON.parse(localStorage.getItem("alsalam_db_users")) || [];
+    let phoneRegistryDB = JSON.parse(localStorage.getItem("alsalam_db_phone_registry")) || [];
+    let bookings = JSON.parse(localStorage.getItem("alsalam_db_bookings")) || [];
+    let securityConfig = JSON.parse(localStorage.getItem("alsalam_security_config")) || {
+      maxBookingsPerHour: 4,
+      lockoutMinutes: 10,
+      blockFakeNumbers: true
+    };
+    let securityLogs = JSON.parse(localStorage.getItem("alsalam_security_logs")) || [];
+    let adminAuthGuard = JSON.parse(localStorage.getItem("alsalam_admin_guard")) || {
+      failedAttempts: 0,
+      lockedUntil: 0
+    };
+    let adminDigest = localStorage.getItem("alsalam_admin_digest") || DEFAULT_ADMIN_DIGEST;
+    let firebaseUrl = localStorage.getItem("alsalam_firebase_url") || "";
+    let currentClient = JSON.parse(localStorage.getItem("alsalam_current_client")) || null;
+    let isAdminLogged = sessionStorage.getItem("alsalam_is_admin") === "true";
+
+    function logSecurityEvent(type, detail) {
+      securityLogs.unshift({
+        id: Date.now() + Math.random(),
+        type,
+        detail,
+        time: new Date().toLocaleString("ar-EG")
+      });
+      securityLogs = securityLogs.slice(0, 60);
+      localStorage.setItem("alsalam_security_logs", JSON.stringify(securityLogs));
+    }
+
+    function isSuspiciousPhoneNumber(phone) {
+      if (!/^01[0125][0-9]{8}$/.test(phone)) return "رقم موبايل غير صحيح أو غير مكتمل";
+      if (!securityConfig.blockFakeNumbers) return null;
+      // Reject repetitive digits like 01111111111 or sequential dummy numbers
+      if (/^(\d)\1{7,}$/.test(phone.slice(2))) return "رقم مكرر غير حقيقي";
+      if (["01000000000", "01111111111", "01222222222", "01555555555", "01234567890"].includes(phone)) {
+        return "رقم تجريبي أو وهمي محظور";
+      }
+      const reg = phoneRegistryDB.find(p => p.phone === phone);
+      if (reg && reg.blocked) return "هذا الرقم محظور بواسطة نظام الحماية";
+      return null;
+    }
+
+    function recordPhoneInRegistry(phone, name, source = "registration") {
+      const idx = phoneRegistryDB.findIndex(p => p.phone === phone);
+      const nowStr = new Date().toLocaleString("ar-EG");
+      if (idx === -1) {
+        phoneRegistryDB.unshift({
+          phone,
+          name,
+          firstSeen: nowStr,
+          lastSeen: nowStr,
+          sources: [source],
+          blocked: false
+        });
+      } else {
+        phoneRegistryDB[idx].lastSeen = nowStr;
+        if (name && !phoneRegistryDB[idx].name) phoneRegistryDB[idx].name = name;
+        if (!phoneRegistryDB[idx].sources.includes(source)) phoneRegistryDB[idx].sources.push(source);
+      }
+      localStorage.setItem("alsalam_db_phone_registry", JSON.stringify(phoneRegistryDB));
+    }
+
+    async function persistDatabase() {
+      localStorage.setItem("alsalam_db_config", JSON.stringify(siteData));
+      localStorage.setItem("alsalam_db_users", JSON.stringify(usersDB));
+      localStorage.setItem("alsalam_db_phone_registry", JSON.stringify(phoneRegistryDB));
+      localStorage.setItem("alsalam_db_bookings", JSON.stringify(bookings));
+      localStorage.setItem("alsalam_security_config", JSON.stringify(securityConfig));
+
+      if (firebaseUrl) {
+        try {
+          const cleanUrl = firebaseUrl.replace(/\/+$/, "");
+          await fetch(`${cleanUrl}/alsalam_db.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ siteData, usersDB, phoneRegistryDB, bookings, updatedAt: Date.now() })
+          });
+        } catch (err) {
+          console.warn("Cloud sync offline:", err);
+        }
+      }
+    }
+// ... existing code ...
+        if (remote) {
+          if (remote.siteData) siteData = remote.siteData;
+          if (Array.isArray(remote.usersDB)) usersDB = remote.usersDB;
+          if (Array.isArray(remote.phoneRegistryDB)) phoneRegistryDB = remote.phoneRegistryDB;
+          if (Array.isArray(remote.bookings)) bookings = remote.bookings;
+          localStorage.setItem("alsalam_db_config", JSON.stringify(siteData));
+          localStorage.setItem("alsalam_db_users", JSON.stringify(usersDB));
+          localStorage.setItem("alsalam_db_phone_registry", JSON.stringify(phoneRegistryDB));
+          localStorage.setItem("alsalam_db_bookings", JSON.stringify(bookings));
+          renderSite();
+          updateClientUI();
+          if (isAdminLogged) {
+            renderBookingsList();
+            renderUsersList();
+            renderSecurityLogs();
+          }
+          if (notify) showToast("☁️ تم تحديث البيانات من السحابة بنجاح");
+        }
+      } catch (err) {
+        if (notify) showToast("⚠️ تعذر الاتصال بقاعدة البيانات السحابية");
+      }
+    }
+// ... existing code ...
+    document.getElementById("client-register-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = document.getElementById("reg-client-name").value.trim();
+      const phone = document.getElementById("reg-client-phone").value.trim();
+      const pass = document.getElementById("reg-client-pass").value;
+
+      const phoneError = isSuspiciousPhoneNumber(phone);
+      if (phoneError) {
+        logSecurityEvent("محاولة تسجيل رقم مرفوض", `${phone} (${name}) — السبب: ${phoneError}`);
+        showToast(`🛡️ ${phoneError}`);
+        return;
+      }
+
+      if (usersDB.some(u => u.phone === phone)) {
+        showToast("⚠️ هذا الرقم مسجل بالفعل! يمكنك تسجيل الدخول مباشرة");
+        switchClientAuthTab("login");
+        document.getElementById("login-client-phone").value = phone;
+        return;
+      }
+
+      const passHash = await computeSHA256(pass);
+      const newUser = {
+        id: Date.now(),
+        name,
+        phone,
+        passHash,
+        createdAt: new Date().toLocaleDateString("ar-EG")
+      };
+
+      usersDB.unshift(newUser);
+      recordPhoneInRegistry(phone, name, "client_account");
+      currentClient = { id: newUser.id, name: newUser.name, phone: newUser.phone };
+      localStorage.setItem("alsalam_current_client", JSON.stringify(currentClient));
+      await persistDatabase();
+
+      closeModal("client-auth-modal");
+      e.target.reset();
+      updateClientUI();
+      showToast(`🎉 أهلاً بك يا ${name}! تم حفظ رقمك وتسجيل حسابك بأمان`);
+    });
+// ... existing code ...
+      currentClient = { id: user.id, name: user.name, phone: user.phone };
+      recordPhoneInRegistry(user.phone, user.name, "client_login");
+      localStorage.setItem("alsalam_current_client", JSON.stringify(currentClient));
+      await persistDatabase();
+      closeModal("client-auth-modal");
+      e.target.reset();
+      updateClientUI();
+      showToast(`👋 مرحباً بعودتك يا ${user.name}`);
+    });
+// ... existing code ...
+    function updateClientUI() {
+      const navArea = document.getElementById("nav-client-area");
+      const gate = document.getElementById("booking-auth-gate");
+      const form = document.getElementById("booking-form");
+
+      if (currentClient) {
+        const unreadReplies = bookings.filter(
+          b => b.phone === currentClient.phone && b.adminReply && !b.clientSeenReply
+        ).length;
+
+        navArea.innerHTML = `
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="user-chip" onclick="openMyBookingsModal()">
+              ${unreadReplies > 0 ? `<span class="unread-dot" title="رد جديد من الإدارة"></span>` : ""}
+              <i class="fa-solid fa-circle-user"></i> ${currentClient.name} (حجوزاتي${unreadReplies > 0 ? ` • ${unreadReplies} رد` : ""})
+            </span>
+          </div>
+        `;
+        gate.style.display = "none";
+        form.style.display = "block";
+        document.getElementById("logged-client-banner").textContent = `${currentClient.name} (${currentClient.phone})`;
+        document.getElementById("guest-name").value = currentClient.name;
+        document.getElementById("guest-phone").value = currentClient.phone;
+      } else {
+        navArea.innerHTML = `
+          <button class="btn btn-glass" onclick="openClientAuthModal()">
+            <i class="fa-solid fa-user"></i> تسجيل / دخول العميل
+          </button>
+        `;
+        gate.style.display = "block";
+        form.style.display = "none";
+      }
+    }
+
+    async function openMyBookingsModal() {
+      if (!currentClient) return;
+      const list = document.getElementById("client-bookings-list");
+      const myOrders = bookings.filter(b => b.phone === currentClient.phone);
+
+      // Mark unread replies as seen when client checks their bookings
+      let changed = false;
+      bookings = bookings.map(b => {
+        if (b.phone === currentClient.phone && b.adminReply && !b.clientSeenReply) {
+          changed = true;
+          return { ...b, clientSeenReply: true };
+        }
+        return b;
+      });
+      if (changed) {
+        await persistDatabase();
+        updateClientUI();
+      }
+
+      if (myOrders.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">لم تقم بأي حجوزات حتى الآن.</p>`;
+      } else {
+        const statusMap = {
+          pending: { text: "قيد المراجعة من الإدارة", cls: "status-pending" },
+          confirmed: { text: "✅ الميعاد متاح وتم التأكيد", cls: "status-confirmed" },
+          busy: { text: "❌ الميعاد غير متاح", cls: "status-busy" }
+        };
+        list.innerHTML = myOrders.map(b => {
+          const st = statusMap[b.status] || statusMap.pending;
+          return `
+            <div class="booking-item">
+              <div style="width:100%;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
+                  <strong>${b.service}</strong>
+                  <span class="status-pill ${st.cls}">${st.text}</span>
+                </div>
+                <div style="font-size:0.88rem; color:var(--text-muted);">
+                  📅 ${b.date} | ⏰ ${b.time} ${b.notes ? `| 📝 ${b.notes}` : ""}
+                </div>
+                ${b.adminReply ? `
+                  <div class="admin-reply-box">
+                    <strong><i class="fa-solid fa-reply"></i> رد الإدارة (${b.repliedAt || "تم الرد"}):</strong><br>
+                    ${b.adminReply}
+                  </div>
+                ` : `<div style="font-size:0.8rem; color:#64748b; margin-top:6px;">في انتظار رد الإدارة على طلبك...</div>`}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("my-bookings-modal").classList.add("open");
+    }
+// ... existing code ...
+    // Booking Form Submit
+    document.getElementById("booking-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!currentClient) {
+        openClientAuthModal();
+        return;
+      }
+
+      const phoneError = isSuspiciousPhoneNumber(currentClient.phone);
+      if (phoneError) {
+        logSecurityEvent("محاولة حجز برقم محظور", `${currentClient.phone} — ${phoneError}`);
+        showToast(`🛡️ ${phoneError}`);
+        return;
+      }
+
+      // Rate limit protection per phone per hour
+      const oneHourAgo = Date.now() - (60 * 60 * 1000);
+      const recentCount = bookings.filter(b => b.phone === currentClient.phone && b.id >= oneHourAgo).length;
+      if (recentCount >= (securityConfig.maxBookingsPerHour || 4)) {
+        logSecurityEvent("تجاوز حد الطلبات المسموح", `الرقم ${currentClient.phone} حاول إرسال طلبات متكررة`);
+        showToast("🛡️ لقد وصلت للحد الأقصى للطلبات في الساعة الحالية، يرجى الانتظار قليلاً");
+        return;
+      }
+
+      const newBooking = {
+        id: Date.now(),
+        userId: currentClient.id,
+        name: document.getElementById("guest-name").value.trim() || currentClient.name,
+        phone: currentClient.phone,
+        service: document.getElementById("guest-service").value,
+        date: document.getElementById("guest-date").value,
+        time: document.getElementById("guest-time").value,
+        notes: document.getElementById("guest-notes").value.trim(),
+        status: "pending",
+        adminReply: "",
+        repliedAt: "",
+        clientSeenReply: true
+      };
+
+      recordPhoneInRegistry(currentClient.phone, newBooking.name, "booking");
+      bookings.unshift(newBooking);
+      await persistDatabase();
+
+      document.getElementById("guest-notes").value = "";
+      renderBookedSlotsPreview();
+      showToast("✅ تم حفظ رقمك وطلب حجزك! ستصلك حالة الرد هنا فور رد الإدارة.");
+    });
+
+    // Admin Auth & Modal Logic
+    function updateAdminNavState() {
+      const btn = document.getElementById("admin-nav-btn");
+      const label = document.getElementById("admin-btn-label");
+      if (isAdminLogged) {
+        btn.classList.add("btn-admin-active");
+        label.textContent = "لوحة الأدمن (مفتوحة)";
+      } else {
+        btn.classList.remove("btn-admin-active");
+        label.textContent = "دخول الإدارة";
+      }
+    }
+
+    function refreshAdminLockoutBanner() {
+      const banner = document.getElementById("admin-lockout-banner");
+      const submitBtn = document.getElementById("admin-login-submit-btn");
+      const passInput = document.getElementById("admin-pass-input");
+      if (!banner || !submitBtn || !passInput) return;
+
+      const now = Date.now();
+      if (adminAuthGuard.lockedUntil && now < adminAuthGuard.lockedUntil) {
+        const remainingMin = Math.ceil((adminAuthGuard.lockedUntil - now) / 60000);
+        banner.style.display = "block";
+        banner.textContent = `🛡️ تم إيقاف محاولات الدخول مؤقتاً بسبب تكرار الأخطاء. حاول بعد ${remainingMin} دقيقة.`;
+        submitBtn.disabled = true;
+        passInput.disabled = true;
+      } else {
+        banner.style.display = "none";
+        submitBtn.disabled = false;
+        passInput.disabled = false;
+      }
+    }
+
+    function clearAdminLockout() {
+      adminAuthGuard = { failedAttempts: 0, lockedUntil: 0 };
+      localStorage.setItem("alsalam_admin_guard", JSON.stringify(adminAuthGuard));
+      refreshAdminLockoutBanner();
+      logSecurityEvent("فك قفل مؤقت", "تم فك القفل المؤقت لدخول الإدارة بواسطة الأدمن");
+      showToast("🛡️ تم فك القفل المؤقت بنجاح");
+    }
+
+    function handleAdminButton() {
+      if (isAdminLogged) {
+        openAdminDashboard();
+      } else {
+        refreshAdminLockoutBanner();
+        document.getElementById("login-modal").classList.add("open");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.getElementById("admin-login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const now = Date.now();
+      if (adminAuthGuard.lockedUntil && now < adminAuthGuard.lockedUntil) {
+        refreshAdminLockoutBanner();
+        return;
+      }
+
+      const entered = document.getElementById("admin-pass-input").value.trim();
+      const enteredDigest = await computeSHA256(entered);
+
+      if (enteredDigest === adminDigest) {
+        adminAuthGuard = { failedAttempts: 0, lockedUntil: 0 };
+        localStorage.setItem("alsalam_admin_guard", JSON.stringify(adminAuthGuard));
+        isAdminLogged = true;
+        sessionStorage.setItem("alsalam_is_admin", "true");
+        closeModal("login-modal");
+        document.getElementById("admin-pass-input").value = "";
+        updateAdminNavState();
+        openAdminDashboard();
+        logSecurityEvent("دخول ناجح للأدمن", "تم تسجيل الدخول إلى لوحة الإدارة");
+        showToast("🔓 تم التحقق بنجاح — مرحباً بك في لوحة الإدارة");
+      } else {
+        adminAuthGuard.failedAttempts = (adminAuthGuard.failedAttempts || 0) + 1;
+        if (adminAuthGuard.failedAttempts >= 4) {
+          const lockMs = (securityConfig.lockoutMinutes || 10) * 60 * 1000;
+          adminAuthGuard.lockedUntil = Date.now() + lockMs;
+          adminAuthGuard.failedAttempts = 0;
+          logSecurityEvent("قفل مؤقت بعد محاولات خاطئة", `تم قفل دخول الأدمن لمدة ${securityConfig.lockoutMinutes || 10} دقائق`);
+        } else {
+          logSecurityEvent("محاولة دخول أدمن خاطئة", `محاولة فاشلة رقم ${adminAuthGuard.failedAttempts} من 4`);
+        }
+        localStorage.setItem("alsalam_admin_guard", JSON.stringify(adminAuthGuard));
+        refreshAdminLockoutBanner();
+        showToast("❌ رمز المرور غير صحيح");
+      }
+    });
+
+    function logoutAdmin() {
+      isAdminLogged = false;
+      sessionStorage.removeItem("alsalam_is_admin");
+      closeModal("admin-modal");
+      updateAdminNavState();
+      showToast("تم تسجيل الخروج من وضع الإدارة");
+    }
+
+    function openAdminDashboard() {
+      renderBookingsList();
+      renderUsersList();
+      renderSecurityLogs();
+      populateSecuritySettings();
+      populateCMSFields();
+      document.getElementById("firebase-url-input").value = firebaseUrl;
+      document.getElementById("admin-modal").classList.add("open");
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll("#admin-modal .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-bookings").style.display = tab === "bookings" ? "block" : "none";
+      document.getElementById("tab-users").style.display = tab === "users" ? "block" : "none";
+      document.getElementById("tab-protection").style.display = tab === "protection" ? "block" : "none";
+      document.getElementById("tab-cms").style.display = tab === "cms" ? "block" : "none";
+      document.getElementById("tab-database").style.display = tab === "database" ? "block" : "none";
+      document.getElementById("tab-security").style.display = tab === "security" ? "block" : "none";
+    }
+
+    function renderBookingsList() {
+      document.getElementById("admin-bookings-count").textContent = bookings.length;
+      const list = document.getElementById("bookings-list");
+      if (bookings.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">لا توجد حجوزات مسجلة حتى الآن.</p>`;
+        return;
+      }
+      list.innerHTML = bookings.map(b => {
+        const statusMap = {
+          pending: { text: "قيد المراجعة", cls: "status-pending" },
+          confirmed: { text: "متاح ومؤكد", cls: "status-confirmed" },
+          busy: { text: "غير متاح", cls: "status-busy" }
+        };
+        const st = statusMap[b.status] || statusMap.pending;
+        const waNum = b.phone.replace(/^0/, "20");
+        const waMsg = encodeURIComponent(
+          b.adminReply
+            ? `أهلاً كابتن ${b.name}، بخصوص حجز (${b.service}) يوم ${b.date} الساعة ${b.time} في ${siteData.siteName}: ${b.adminReply}`
+            : `أهلاً كابتن ${b.name}، بخصوص حجز (${b.service}) يوم ${b.date} الساعة ${b.time} في ${siteData.siteName}: الميعاد متاح وتم تأكيد حجزك!`
+        );
+        return `
+          <div class="booking-item">
+            <div style="flex:1; min-width:260px;">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
+                <strong>${b.name}</strong>
+                <span class="status-pill ${st.cls}">${st.text}</span>
+              </div>
+              <div style="font-size:0.88rem; color:var(--text-muted);">
+                📱 ${b.phone} | 🏆 ${b.service}<br>
+                📅 ${b.date} ⏰ ${b.time} ${b.notes ? `| 📝 ${b.notes}` : ""}
+              </div>
+              ${b.adminReply ? `
+                <div class="admin-reply-box">
+                  <strong>ردك المسجل للعميل (${b.repliedAt || ""}):</strong> ${b.adminReply}
+                </div>
+              ` : ""}
+              <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <input type="text" id="reply-input-${b.id}" value="${b.adminReply || ""}" placeholder="اكتب ردك للعميل هنا ليظهر في حسابه..." style="flex:1; min-width:200px; padding:8px 12px; font-size:0.86rem;" />
+                <button class="mini-btn" style="background:#06b6d4; color:#041622;" onclick="sendAdminReply(${b.id})">
+                  <i class="fa-solid fa-paper-plane"></i> إرسال الرد للعميل
+                </button>
+              </div>
+            </div>
+            <div class="admin-actions">
+              <a href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" class="mini-btn" style="background:#25d366; color:#04200e;">
+                <i class="fa-brands fa-whatsapp"></i> واتساب
+              </a>
+              <button class="mini-btn" style="background:#10b981; color:#04130d;" onclick="updateBookingStatus(${b.id}, 'confirmed')">تأكيد</button>
+              <button class="mini-btn" style="background:#f59e0b; color:#1a1002;" onclick="updateBookingStatus(${b.id}, 'busy')">غير متاح</button>
+              <button class="mini-btn" style="background:#ef4444; color:#fff;" onclick="deleteBooking(${b.id})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function sendAdminReply(bookingId) {
+      const input = document.getElementById(`reply-input-${bookingId}`);
+      if (!input) return;
+      const replyText = input.value.trim();
+      if (!replyText) {
+        showToast("اكتب نص الرد أولاً قبل الإرسال");
+        return;
+      }
+
+      bookings = bookings.map(b => b.id === bookingId ? {
+        ...b,
+        adminReply: replyText,
+        repliedAt: new Date().toLocaleString("ar-EG"),
+        clientSeenReply: false
+      } : b);
+
+      await persistDatabase();
+      renderBookingsList();
+      updateClientUI();
+      showToast("📩 تم إرسال ردك وسيظهر للعميل فوراً عند فتح حجوزاته");
+    }
+
+    function renderUsersList() {
+      // Merge registered accounts and saved phone numbers so every phone is visible
+      const mergedMap = new Map();
+      phoneRegistryDB.forEach(p => {
+        mergedMap.set(p.phone, {
+          name: p.name || "عميل برقم مسجل",
+          phone: p.phone,
+          createdAt: p.firstSeen || "مسجل",
+          blocked: !!p.blocked,
+          sources: p.sources || []
+        });
+      });
+      usersDB.forEach(u => {
+        const existing = mergedMap.get(u.phone) || {};
+        mergedMap.set(u.phone, {
+          ...existing,
+          id: u.id,
+          name: u.name,
+          phone: u.phone,
+          createdAt: u.createdAt || existing.createdAt || "مسجل"
+        });
+      });
+
+      const allRecords = Array.from(mergedMap.values());
+      document.getElementById("admin-users-count").textContent = allRecords.length;
+
+      const list = document.getElementById("users-list");
+      const query = (document.getElementById("admin-user-search")?.value || "").trim().toLowerCase();
+      const filtered = allRecords.filter(u =>
+        u.name.toLowerCase().includes(query) || u.phone.includes(query)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">لا توجد أرقام أو عملاء مطابقون للبحث.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(u => {
+        const count = bookings.filter(b => b.phone === u.phone).length;
+        const waNum = u.phone.replace(/^0/, "20");
+        return `
+          <div class="booking-item">
+            <div>
+              <strong>${u.name}</strong>
+              ${u.blocked ? `<span class="status-pill status-busy" style="margin-right:8px;">محظور</span>` : `<span class="status-pill status-confirmed" style="margin-right:8px;">محفوظ</span>`}
+              <div style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">
+                📱 ${u.phone} | 📅 أول تسجيل: ${u.createdAt} | 🎟️ الحجوزات: ${count}
+              </div>
+            </div>
+            <div class="admin-actions">
+              <a href="https://wa.me/${waNum}" target="_blank" class="mini-btn" style="background:#25d366; color:#04200e;">
+                <i class="fa-brands fa-whatsapp"></i> مراسلة
+              </a>
+              <button class="mini-btn" style="background:${u.blocked ? "#10b981" : "#f59e0b"}; color:#04130d;" onclick="toggleBlockPhone('${u.phone}')">
+                ${u.blocked ? "فك الحظر" : "حظر الرقم"}
+              </button>
+              ${u.id ? `<button class="mini-btn" style="background:#ef4444; color:#fff;" onclick="deleteUser(${u.id})">حذف الحساب</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleBlockPhone(phone) {
+      let found = false;
+      phoneRegistryDB = phoneRegistryDB.map(p => {
+        if (p.phone === phone) {
+          found = true;
+          return { ...p, blocked: !p.blocked };
+        }
+        return p;
+      });
+      if (!found) {
+        phoneRegistryDB.unshift({
+          phone,
+          name: "عميل",
+          firstSeen: new Date().toLocaleString("ar-EG"),
+          lastSeen: new Date().toLocaleString("ar-EG"),
+          sources: ["admin_action"],
+          blocked: true
+        });
+      }
+      await persistDatabase();
+      renderUsersList();
+      logSecurityEvent("تحديث حالة حظر رقم", `تم تغيير حالة الحظر للرقم ${phone}`);
+      showToast("🛡️ تم تحديث حالة حماية الرقم");
+    }
+
+    function populateSecuritySettings() {
+      document.getElementById("sec-rate-limit").value = securityConfig.maxBookingsPerHour ?? 4;
+      document.getElementById("sec-lock-minutes").value = securityConfig.lockoutMinutes ?? 10;
+      document.getElementById("sec-block-fake").value = String(securityConfig.blockFakeNumbers ?? true);
+    }
+
+    async function saveSecuritySettings() {
+      securityConfig = {
+        maxBookingsPerHour: Math.max(1, parseInt(document.getElementById("sec-rate-limit").value, 10) || 4),
+        lockoutMinutes: Math.max(1, parseInt(document.getElementById("sec-lock-minutes").value, 10) || 10),
+        blockFakeNumbers: document.getElementById("sec-block-fake").value === "true"
+      };
+      await persistDatabase();
+      showToast("🛡️ تم حفظ إعدادات نظام الحماية بنجاح");
+    }
+
+    function renderSecurityLogs() {
+      const box = document.getElementById("security-logs-list");
+      if (!box) return;
+      if (securityLogs.length === 0) {
+        box.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">لا توجد تنبيهات أمنية مسجلة حالياً.</p>`;
+        return;
+      }
+      box.innerHTML = securityLogs.map(item => `
+        <div style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.84rem;">
+          <strong style="color:#fbbf24;">${item.type}:</strong> ${item.detail}
+          <div style="color:var(--text-muted); font-size:0.76rem;">🕒 ${item.time}</div>
+        </div>
+      `).join("");
+    }
+// ... existing code ...
+    // Set default date to today & initialize safely after DOM is ready
+    window.addEventListener("DOMContentLoaded", () => {
+      if (currentClient && currentClient.phone) {
+        recordPhoneInRegistry(currentClient.phone, currentClient.name, "session");
+      }
+      const dateInput = document.getElementById("guest-date");
+      if (dateInput) dateInput.valueAsDate = new Date();
+      renderSite();
+      updateClientUI();
+      syncFromCloud(false);
+    });
+  </script>
+</body>
+</html>
